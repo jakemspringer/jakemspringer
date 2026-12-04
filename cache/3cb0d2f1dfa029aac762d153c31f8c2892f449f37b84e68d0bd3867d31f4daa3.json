@@ -6,10 +6,10 @@
   "oid": "4feb95ae53ddd5e8f9343868349b831d16b71555"
  },
  "jakemspringer/class-trackers": {
-  "add": 1912,
-  "commits": 24,
-  "del": 121,
-  "oid": "1c287fd804dac899ec216dc17fa4a7dade378d44"
+  "add": 4427,
+  "commits": 26,
+  "del": 231,
+  "oid": "d30d8494a33c2cd3d8ce86449eb1be56d475bf65"
  },
  "jakemspringer/habitTracker": {
   "add": 13871,
@@ -24,16 +24,16 @@
   "oid": "cd4c35550424aec9c950508742a5d616e9eed731"
  },
  "jakemspringer/jakemspringer": {
-  "add": 1227,
-  "commits": 52,
-  "del": 621,
-  "oid": "0a7d176d66a46a37637b067412a7ddb3f6099ddf"
+  "add": 1240,
+  "commits": 53,
+  "del": 634,
+  "oid": "4cae9b20793dbd350084177f60cafc9b154f93c1"
  },
  "jakemspringer/polaris": {
-  "add": 2038630,
-  "commits": 80,
-  "del": 829637,
-  "oid": "0b568f6ef0fcc4feb367e77a2018a3b3c899543b"
+  "add": 2038647,
+  "commits": 82,
+  "del": 829645,
+  "oid": "55d35a10aa0de8f404d0860abef214ce0910e692"
  },
  "jakemspringer/secret-santa": {
   "add": 2539,
@@ -42,10 +42,10 @@
   "oid": "0ef3a0d0e94b807ecba5de02c8ea75da6417d746"
  },
  "jakemspringer/site": {
-  "add": 2550,
-  "commits": 4,
-  "del": 105,
-  "oid": "877fb341cd32f379a358f67fab09a4a64710c793"
+  "add": 2552,
+  "commits": 5,
+  "del": 108,
+  "oid": "2c59280ce454732e15a81bd0ac41a095d114c2a8"
  },
  "jakemspringer/valentine-click-page": {
   "add": 263,
