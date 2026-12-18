@@ -24,22 +24,22 @@
   "oid": "cd4c35550424aec9c950508742a5d616e9eed731"
  },
  "jakemspringer/jakemspringer": {
-  "add": 1425,
-  "commits": 66,
-  "del": 813,
-  "oid": "4313a36ee56cb4e340e0610dcbb445207cf6a3b3"
+  "add": 1446,
+  "commits": 67,
+  "del": 828,
+  "oid": "5d50731ad211e0e53a30fae16171544afe1eed66"
  },
  "jakemspringer/oura-mcp": {
-  "add": 2,
-  "commits": 1,
-  "del": 0,
-  "oid": "b624c3447d45d5005ce7e50279cef5fcbd1d364a"
+  "add": 6238,
+  "commits": 2,
+  "del": 2,
+  "oid": "23ddcb1aa38c396b6c9b5742c90af584950e2f50"
  },
  "jakemspringer/polaris": {
-  "add": 2039931,
-  "commits": 101,
+  "add": 2040011,
+  "commits": 104,
   "del": 829686,
-  "oid": "db26d8f45cf9d1bdb11c4f2c6ed2abe356e6d731"
+  "oid": "33dc80579bdf05f1f45c9db50cf75535591d3fff"
  },
  "jakemspringer/secret-santa": {
   "add": 2646,
