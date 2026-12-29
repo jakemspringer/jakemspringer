@@ -7,7 +7,6 @@ Edit the CONFIG block below to change what the card says.
 Run by .github/workflows/build.yml daily. Locally: `python today.py --offline`
 renders the card with placeholder stats and no network calls.
 """
-import datetime
 import hashlib
 import io
 import json
@@ -16,21 +15,17 @@ import sys
 from xml.sax.saxutils import escape
 
 import requests
-from dateutil import relativedelta
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 # --------------------------------------------------------------------------- #
 # CONFIG: edit these lines to change the card
 # --------------------------------------------------------------------------- #
-USER_NAME = os.environ.get('USER_NAME', 'jmspringr')
+USER_NAME = os.environ.get('USER_NAME', 'jakemspringer')
 TITLE = 'jacob@springer'
-BIRTHDAY = datetime.datetime(1998, 1, 12)
 
 INFO = [  # (key, value); None = blank spacer line
     ('OS', 'Windows, macOS'),
-    ('Uptime', '{uptime}'),
     ('Host', 'PalmerHolland'),
-    ('Kernel', 'Junior Application Developer'),
     ('IDE', 'Visual Studio, VS Code'),
     None,
     ('Languages.Programming', 'SQL, C#, Python, JavaScript'),
@@ -68,13 +63,6 @@ GQL = 'https://api.github.com/graphql'
 # --------------------------------------------------------------------------- #
 # Data
 # --------------------------------------------------------------------------- #
-def uptime(birthday):
-    d = relativedelta.relativedelta(datetime.datetime.today(), birthday)
-    p = lambda n, w: f'{n} {w}' + ('' if n == 1 else 's')
-    cake = ' 🎂' if d.months == 0 and d.days == 0 else ''
-    return f"{p(d.years, 'year')}, {p(d.months, 'month')}, {p(d.days, 'day')}{cake}"
-
-
 def gql(query, variables):
     headers = {'Authorization': 'bearer ' + os.environ['ACCESS_TOKEN']}
     r = requests.post(GQL, json={'query': query, 'variables': variables}, headers=headers, timeout=60)
@@ -86,8 +74,8 @@ def gql(query, variables):
 def fetch_user():
     q = '''query($login:String!){ user(login:$login){
         id avatarUrl(size:400) followers{totalCount}
-        owned: repositories(first:100, ownerAffiliations:OWNER){ totalCount nodes{ stargazerCount } }
-        all: repositories(first:1, ownerAffiliations:[OWNER,COLLABORATOR,ORGANIZATION_MEMBER]){ totalCount }
+        owned: repositories(first:100, ownerAffiliations:OWNER, privacy:PUBLIC){ totalCount nodes{ stargazerCount } }
+        all: repositories(first:1, ownerAffiliations:[OWNER,COLLABORATOR,ORGANIZATION_MEMBER], privacy:PUBLIC){ totalCount }
     }}'''
     u = gql(q, {'login': USER_NAME})['user']
     return {
@@ -102,7 +90,7 @@ def fetch_user():
 
 def list_repos():
     q = '''query($login:String!, $cursor:String){ user(login:$login){
-        repositories(first:60, after:$cursor, ownerAffiliations:[OWNER,COLLABORATOR,ORGANIZATION_MEMBER]){
+        repositories(first:60, after:$cursor, ownerAffiliations:[OWNER,COLLABORATOR,ORGANIZATION_MEMBER], privacy:PUBLIC){
             nodes{ nameWithOwner defaultBranchRef{ target{ oid } } }
             pageInfo{ endCursor hasNextPage } } } }'''
     repos, cursor = [], None
@@ -114,28 +102,18 @@ def list_repos():
         cursor = r['pageInfo']['endCursor']
 
 
-def repo_loc(name_with_owner, user_id):
+def repo_commits(name_with_owner, user_id):
     owner, name = name_with_owner.split('/')
-    q = '''query($owner:String!, $name:String!, $id:ID!, $cursor:String){ repository(owner:$owner, name:$name){
+    q = '''query($owner:String!, $name:String!, $id:ID!){ repository(owner:$owner, name:$name){
         defaultBranchRef{ target{ ... on Commit{
-            history(first:100, after:$cursor, author:{id:$id}){
-                nodes{ additions deletions } pageInfo{ endCursor hasNextPage } } } } } } }'''
-    commits = add = dele = 0
-    cursor = None
-    while True:
-        h = gql(q, {'owner': owner, 'name': name, 'id': user_id, 'cursor': cursor})
-        h = h['repository']['defaultBranchRef']['target']['history']
-        for n in h['nodes']:
-            commits += 1
-            add += n['additions']
-            dele += n['deletions']
-        if not h['pageInfo']['hasNextPage']:
-            return commits, add, dele
-        cursor = h['pageInfo']['endCursor']
+            history(first:1, author:{id:$id}){
+                totalCount pageInfo{ endCursor hasNextPage } } } } } } }'''
+    h = gql(q, {'owner': owner, 'name': name, 'id': user_id})
+    return h['repository']['defaultBranchRef']['target']['history']['totalCount']
 
 
-def loc_and_commits(user_id):
-    """Only re-walks repos whose default-branch head changed since the last run."""
+def commit_count(user_id):
+    """Counts the user's commits on public repos only. Cache stays local and is gitignored."""
     try:
         with open(CACHE_FILE) as f:
             cache = json.load(f)
@@ -150,13 +128,11 @@ def loc_and_commits(user_id):
         if key in cache and cache[key]['oid'] == oid:
             fresh[key] = cache[key]
         else:
-            c, a, d = repo_loc(key, user_id)
-            fresh[key] = {'oid': oid, 'commits': c, 'add': a, 'del': d}
+            fresh[key] = {'oid': oid, 'commits': repo_commits(key, user_id)}
     os.makedirs('cache', exist_ok=True)
     with open(CACHE_FILE, 'w') as f:
         json.dump(fresh, f, indent=1, sort_keys=True)
-    t = lambda k: sum(v[k] for v in fresh.values())
-    return t('commits'), t('add'), t('del')
+    return sum(v['commits'] for v in fresh.values())
 
 
 # --------------------------------------------------------------------------- #
@@ -230,7 +206,7 @@ def stat_pair(k1, v1, k2, v2):
 
 
 def header(text):
-    return escape(text) + ' -' + '—' * (LINE_W - len(text) - 2)
+    return escape(text) + ' -' + '-' * (LINE_W - len(text) - 2)
 
 
 def build_lines(stats):
@@ -239,7 +215,7 @@ def build_lines(stats):
         if item is None:
             lines.append(span('cc', '. '))
         else:
-            lines.append(kv_line(item[0], item[1].format(uptime=stats['uptime'])))
+            lines.append(kv_line(item[0], item[1]))
     lines.append('')
     lines.append(header('- Contact'))
     lines += [kv_line(k, v) for k, v in CONTACT]
@@ -250,12 +226,6 @@ def build_lines(stats):
     repos = f"{f(stats['repos'])} {{Contributed: {f(stats['contrib'])}}}"
     lines.append(stat_pair('Repos', repos, 'Stars', f(stats['stars'])))
     lines.append(stat_pair('Commits', f(stats['commits']), 'Followers', f(stats['followers'])))
-    net = f(stats['add'] - stats['del'])
-    tail = f" ( {f(stats['add'])}++, {f(stats['del'])}-- )"
-    dots = max(1, LINE_W - 2 - len('Lines of Code') - 1 - len(net) - len(tail) - 2)
-    lines.append(span('cc', '. ') + span('key', 'Lines of Code') + ':' +
-                 span('cc', ' ' + '.' * dots + ' ') + span('value', net) + ' ( ' +
-                 span('add', f(stats['add']) + '++') + ', ' + span('del', f(stats['del']) + '--') + ' )')
     return lines
 
 
@@ -293,18 +263,15 @@ def render(filename, theme, stats, art):
 
 def main():
     offline = '--offline' in sys.argv
-    stats = {'uptime': uptime(BIRTHDAY)}
+    stats = {}
     if offline:
-        stats.update(repos=0, contrib=0, stars=0, followers=0, commits=0, add=0)
-        stats['del'] = 0
+        stats.update(repos=0, contrib=0, stars=0, followers=0, commits=0)
         avatar = None
     else:
         if not os.environ.get('ACCESS_TOKEN'):
             sys.exit('ACCESS_TOKEN secret is not set. Add it under Settings > Secrets and variables > Actions.')
         user = fetch_user()
-        commits, add, dele = loc_and_commits(user['id'])
-        stats.update(user, commits=commits, add=add)
-        stats['del'] = dele
+        stats.update(user, commits=commit_count(user['id']))
         avatar = user['avatar']
     for filename, theme in THEMES.items():
         render(filename, theme, stats, ascii_rows(avatar, theme['invert']))

@@ -27,7 +27,7 @@ jobs:
       - name: Commit
         run: |
           git config user.name "Jacob Springer"
-          git config user.email "jakemspringer@gmail.com"
-          git add dark_mode.svg light_mode.svg cache
+          git config user.email "192629479+jakemspringer@users.noreply.github.com"
+          git add dark_mode.svg light_mode.svg
           git commit -m "Update profile card" || echo "No changes"
           git push
