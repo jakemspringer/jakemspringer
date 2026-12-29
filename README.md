@@ -1,22 +1,26 @@
-# Jacob Springer
-
-I build APIs, integrations, and internal business tools with C#/.NET, SQL, Python, and JavaScript.
-
-[Website](https://jakemspringer.com) | [LinkedIn](https://www.linkedin.com/in/jakemspringer)
-
-## Stack
-
-- C#/.NET
-- SQL / Azure SQL
-- Python (FastAPI, Flask)
-- JavaScript
-- Cloudflare Workers
-
 ## Featured projects
 
-- [vault](https://github.com/jakemspringer/vault): Income and spending dashboard with a FastAPI REST API, JWT auth, SQLModel, and Streamlit.
-- [secret-santa](https://github.com/jakemspringer/secret-santa): Gift exchange web app on Cloudflare Workers and Durable Objects with constrained random matching, PIN auth, and admin controls.
-- [site](https://github.com/jakemspringer/site): Source for my personal site, [jakemspringer.com](https://jakemspringer.com).
+### [vault](https://github.com/jakemspringer/vault)
+
+Income and spending dashboard with monthly charts and spending by category, backed by an authenticated REST API.
+
+**Built with:** Python, FastAPI, SQLModel, SQLite, JWT auth, Streamlit, pytest + GitHub Actions CI
+
+[Live dashboard](https://jakemspringer-vault.streamlit.app/) (demo login in README) | [API docs](https://vault-api-gz3v.onrender.com/docs) (may take about 1 minute to wake up)
+
+### [secret-santa](https://github.com/jakemspringer/secret-santa)
+
+Gift exchange app with constrained random matching, PIN-protected access to each person's match, and admin controls.
+
+**Built with:** JavaScript, HTML, CSS, Cloudflare Workers, Durable Objects
+
+### [site](https://github.com/jakemspringer/site)
+
+Source for my personal site, a static site hosted on Cloudflare Workers with no build step.
+
+**Built with:** HTML, CSS, JavaScript, Cloudflare Workers
+
+[Live site](https://jakemspringer.com)
 
 ## Education
 
